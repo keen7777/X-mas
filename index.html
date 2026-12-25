@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Interactive Christmas Tree</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #070b14; }
+    .hud {
+      position: fixed; left: 16px; top: 16px; z-index: 10;
+      display: flex; gap: 8px; flex-wrap: wrap;
+      font-family: system-ui, sans-serif;
+    }
+    button {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      padding: 8px 12px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(8px);
+    }
+    button:hover { background: rgba(255,255,255,0.22); }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="hud">
+    <button id="toggleSpin">pause/continue</button>
+    <button id="toggleMode">switch light mode</button>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070b14, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 4.5, 11);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.8;
+    controls.target.set(0, 3.2, 0);
+
+    // 树身粒子螺旋
+    const count = 2600;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const color = new THREE.Color();
+
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const y = t * 6.5;
+      const radius = (1 - t) * 2.7 + 0.08;
+      const angle = t * Math.PI * 24 + (Math.random() - 0.5) * 0.35;
+      positions[i * 3] = Math.cos(angle) * radius;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = Math.sin(angle) * radius;
+
+      const isOrnament = i % 19 === 0;
+      color.setHSL(isOrnament ? Math.random() : 0.36 + Math.random() * 0.05, isOrnament ? 0.95 : 0.65, isOrnament ? 0.62 : 0.38);
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+    }
+
+    const treeGeo = new THREE.BufferGeometry();
+    treeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    treeGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const treeMat = new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, opacity: 0.95 });
+    const tree = new THREE.Points(treeGeo, treeMat);
+    scene.add(tree);
+
+    // 树顶星
+    const star = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffe066 })
+    );
+    star.position.y = 6.85;
+    scene.add(star);
+
+    // 雪花
+    const snowCount = 900;
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 24;
+      snowPos[i * 3 + 1] = Math.random() * 16;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.8 }));
+    scene.add(snow);
+
+    let mode = 0;
+    document.getElementById('toggleSpin').onclick = () => { controls.autoRotate = !controls.autoRotate; };
+    document.getElementById('toggleMode').onclick = () => {
+      mode = (mode + 1) % 2;
+      treeMat.size = mode === 0 ? 0.11 : 0.16;
+    };
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const s = snowGeo.attributes.position.array;
+      for (let i = 1; i < s.length; i += 3) {
+        s[i] -= dt * 1.4;
+        if (s[i] < -1) s[i] = 15;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+      star.rotation.y += dt * 1.5;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
