@@ -6,7 +6,7 @@ export const TRANSLATIONS = {
   greeting:'MERRY CHRISTMAS', brandLabel:'Golden Noël home', sceneLabel:'Interactive three-dimensional Christmas particle tree', ornamentsLabel:'Golden letters on the tree',
   eyebrow:'CHRISTMAS IN MOTION', headline1:'A tree of', headline2:'golden light',
   intro:'Let the stardust shape a little Christmas magic. Move your hands or touch the controls.',
-  forms:'PARTICLE FORMS', modesLabel:'Choose a particle form', letterHint:'Turn the tree to discover three golden letters.',
+  forms:'PARTICLE FORMS', modesLabel:'Choose a particle form', letterHint:'Turn the tree to discover the golden letters.',
   gestureGuide:'Gesture guide', guideFist:'✊ Fist · Tree', guideOpen:'✋ Open hand · Burst',
   guideSequence:'✋→🤏 Within 2.5 s · Nebula', guidePinch:'🤏 Direct pinch · Heart', guideRotate:'⇆ Move sideways · Rotate', guideZoom:'⇅ Near / far · Zoom',
   guidePrivacy:'Hold each gesture for six frames. Camera images are processed on your device only.',
